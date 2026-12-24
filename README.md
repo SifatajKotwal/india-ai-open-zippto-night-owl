@@ -12,7 +12,7 @@ My decision: keep night delivery in Bengaluru and Mumbai, reduce night stores in
 
 ## Links
 
-- Live dashboard: [add Streamlit link after deploy]
+- Live dashboard: https://india-ai-open-zip-ene9pahvp9jnzyvowkeajz.streamlit.app/
 - Full report: [add public report link after upload]
 - CFO memo: `report/cfo-memo.md`
 
