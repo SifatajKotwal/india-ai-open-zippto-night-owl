@@ -35,6 +35,56 @@ st.write(
     "on 28 September 2026. Night is 00:00 to 04:00 IST."
 )
 
+# ---------------- Decision in simple words ----------------
+# This top section is for a quick business decision. The detailed
+# filters and checks below it stay the same.
+st.subheader("Decision in simple words")
+st.info(
+    "Night delivery loses Rs 21.52 per order overall, but not equally "
+    "in every city. Keep Bengaluru and Mumbai. Reduce Hyderabad and "
+    "Gurugram night stores from 4 to 2. Keep free delivery only for "
+    "a limited time, not permanently for everyone."
+)
+
+# City actions are calculated from the same summary table.
+decision_actions = {
+    "Bengaluru": "Keep",
+    "Mumbai": "Keep and watch",
+    "Gurugram": "Reduce stores 4 to 2",
+    "Hyderabad": "Reduce stores 4 to 2",
+}
+decision_rows = []
+all_night_data = data[data["is_night"]]
+for city, action in decision_actions.items():
+    part = all_night_data[all_night_data["city"] == city]
+    city_orders = part["orders"].sum()
+    city_margin_before_store = (
+        part["net_revenue"].sum()
+        - part["rider_cost"].sum()
+        - PACKAGING_COST * city_orders
+    )
+    city_store_cost = NIGHT_STORES_PER_CITY * 56 * STORE_COST_PER_NIGHT
+    decision_rows.append(
+        {
+            "City": city,
+            "Margin per night order (Rs)": round(
+                (city_margin_before_store - city_store_cost) / city_orders, 2
+            ),
+            "Orders per store-night": round(
+                city_orders / (NIGHT_STORES_PER_CITY * 56), 2
+            ),
+            "Action": action,
+        }
+    )
+
+st.dataframe(
+    pd.DataFrame(decision_rows), hide_index=True, use_container_width=True
+)
+st.caption(
+    "Margin per order simply means how much money is left from one order "
+    "after paying for the rider, packaging and keeping the night store open."
+)
+
 # ---------------- Filters ----------------
 st.sidebar.header("Filters")
 
