@@ -11,6 +11,7 @@ Night means 00:00 to 04:00 IST. Week 1 starts on 28 September 2026.
 
 from pathlib import Path
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -38,52 +39,54 @@ st.write(
 # ---------------- Decision in simple words ----------------
 # This top section is for a quick business decision. The detailed
 # filters and checks below it stay the same.
-st.subheader("Decision in simple words")
-st.info(
-    "Night delivery loses Rs 21.52 per order overall, but not equally "
-    "in every city. Keep Bengaluru and Mumbai. Reduce Hyderabad and "
-    "Gurugram night stores from 4 to 2. Keep free delivery only for "
-    "a limited time, not permanently for everyone."
-)
-
-# City actions are calculated from the same summary table.
-decision_actions = {
-    "Bengaluru": "Keep",
-    "Mumbai": "Keep and watch",
-    "Gurugram": "Reduce stores 4 to 2",
-    "Hyderabad": "Reduce stores 4 to 2",
-}
-decision_rows = []
-all_night_data = data[data["is_night"]]
-for city, action in decision_actions.items():
-    part = all_night_data[all_night_data["city"] == city]
-    city_orders = part["orders"].sum()
-    city_margin_before_store = (
-        part["net_revenue"].sum()
-        - part["rider_cost"].sum()
-        - PACKAGING_COST * city_orders
-    )
-    city_store_cost = NIGHT_STORES_PER_CITY * 56 * STORE_COST_PER_NIGHT
-    decision_rows.append(
-        {
-            "City": city,
-            "Margin per night order (Rs)": round(
-                (city_margin_before_store - city_store_cost) / city_orders, 2
-            ),
-            "Orders per store-night": round(
-                city_orders / (NIGHT_STORES_PER_CITY * 56), 2
-            ),
-            "Action": action,
-        }
+with st.container(border=True):
+    st.subheader("Decision in simple words")
+    st.info(
+        "Night delivery loses Rs 21.52 per order overall, but not equally "
+        "in every city. Keep Bengaluru and Mumbai. Reduce Hyderabad and "
+        "Gurugram night stores from 4 to 2. Keep free delivery only for "
+        "a limited time, not permanently for everyone."
     )
 
-st.dataframe(
-    pd.DataFrame(decision_rows), hide_index=True, use_container_width=True
-)
-st.caption(
-    "Margin per order simply means how much money is left from one order "
-    "after paying for the rider, packaging and keeping the night store open."
-)
+    # City actions are calculated from the same summary table.
+    decision_actions = {
+        "Bengaluru": "Keep",
+        "Mumbai": "Keep and watch",
+        "Gurugram": "Reduce stores 4 to 2",
+        "Hyderabad": "Reduce stores 4 to 2",
+    }
+    decision_rows = []
+    all_night_data = data[data["is_night"]]
+    for city, action in decision_actions.items():
+        part = all_night_data[all_night_data["city"] == city]
+        city_orders = part["orders"].sum()
+        city_margin_before_store = (
+            part["net_revenue"].sum()
+            - part["rider_cost"].sum()
+            - PACKAGING_COST * city_orders
+        )
+        city_store_cost = NIGHT_STORES_PER_CITY * 56 * STORE_COST_PER_NIGHT
+        decision_rows.append(
+            {
+                "City": city,
+                "Margin per night order (Rs)": round(
+                    (city_margin_before_store - city_store_cost) / city_orders, 2
+                ),
+                "Orders per store-night": round(
+                    city_orders / (NIGHT_STORES_PER_CITY * 56), 2
+                ),
+                "Action": action,
+            }
+        )
+
+    st.dataframe(
+        pd.DataFrame(decision_rows), hide_index=True, use_container_width=True
+    )
+    st.caption(
+        "Look at the Action column first. Margin per order simply means how "
+        "much money is left from one order after paying for the rider, "
+        "packaging and keeping the night store open."
+    )
 
 # ---------------- Filters ----------------
 st.sidebar.header("Filters")
@@ -97,9 +100,15 @@ selected_bands = st.sidebar.multiselect("Hour band", hour_bands, default=hour_ba
 weeks = [1, 2, 3, 4, 5, 6, 7, 8]
 selected_weeks = st.sidebar.multiselect("Week since launch", weeks, default=weeks)
 
+group_labels = {
+    "All users": "All users",
+    "free_delivery": "Free delivery group",
+    "control": "Control group (paid delivery fee)",
+}
 group_choice = st.sidebar.selectbox(
     "Experiment group",
-    ["All users", "free_delivery", "control"],
+    list(group_labels),
+    format_func=lambda group: group_labels[group],
 )
 
 # Keep only the rows that match the filters.
@@ -142,147 +151,204 @@ if night_orders == 0:
     store_cost = 0
 margin_per_order = (margin_before_store - store_cost) / orders
 
-st.subheader("Headline numbers for the selected filters")
-col1, col2, col3, col4, col5 = st.columns(5)
-col1.metric("Orders", f"{orders:,.0f}")
-col2.metric("Net GMV (Rs)", f"{net_gmv:,.0f}")
-col3.metric("AOV (Rs)", f"{aov:,.2f}")
-col4.metric("Margin per order (Rs)", f"{margin_per_order:,.2f}")
-col5.metric("On-time %", f"{on_time_percent:.2f}%")
+with st.container(border=True):
+    st.subheader("Headline numbers for the selected filters")
+    col1, col2, col3, col4, col5 = st.columns(5)
+    col1.metric("Orders", f"{orders:,.0f}")
+    col2.metric("Net GMV (Rs)", f"{net_gmv:,.0f}")
+    col3.metric("AOV (Rs)", f"{aov:,.2f}")
+    col4.metric("Margin per order (Rs)", f"{margin_per_order:,.2f}")
+    col5.metric("On-time %", f"{on_time_percent:.2f}%")
 
-st.caption(
-    "Margin per order = net revenue (22% of GMV minus discount, plus delivery fee) "
-    "minus rider cost, Rs 7 packaging and night store cost. "
-    "With all filters selected, night margin is Rs -21.52 per order and day margin "
-    "is Rs 97.17 per order. Select only the 00-04 Night band to see the night result."
-)
-if group_choice != "All users":
     st.caption(
-        "Note: night store cost is for all night orders in the selected cities and weeks. "
-        "So for one experiment group, compare the margin before store cost in the "
-        "experiment section below."
+        "These five numbers change with the filters on the left. AOV means "
+        "average order value. Margin per order is money left after rider, "
+        "packaging and night store cost. Select only the 00-04 Night band "
+        "to see the night result: Rs -21.52 per order."
     )
+    if group_choice != "All users":
+        st.caption(
+            "Note: night store cost is for all night orders in the selected cities and weeks. "
+            "So for one experiment group, compare the margin before store cost in the "
+            "experiment section below."
+        )
 
 # ---------------- Night result by city ----------------
-st.subheader("Night orders by city")
-st.write(
-    "Bengaluru is close to break-even at Rs -1.77 per night order. "
-    "Hyderabad and Gurugram lose the most because each store gets few "
-    "orders per night, so the fixed store cost is spread over fewer orders."
-)
-
-# Use all 8 weeks and both experiment groups for this city table.
-night_data = data[data["is_night"]]
-city_rows = []
-for city in cities:
-    part = night_data[night_data["city"] == city]
-    city_orders = part["orders"].sum()
-    city_margin_before_store = (
-        part["net_revenue"].sum()
-        - part["rider_cost"].sum()
-        - PACKAGING_COST * city_orders
+with st.container(border=True):
+    st.subheader("Night orders by city")
+    st.write(
+        "Bengaluru is close to break-even at Rs -1.77 per night order. "
+        "Hyderabad and Gurugram lose the most because each store gets few "
+        "orders per night, so the fixed store cost is spread over fewer orders."
     )
-    city_store_cost = NIGHT_STORES_PER_CITY * 56 * STORE_COST_PER_NIGHT
-    city_rows.append(
-        {
-            "City": city,
-            "Night orders": int(city_orders),
-            "Orders per store-night": round(
-                city_orders / (NIGHT_STORES_PER_CITY * 56), 2
-            ),
-            "AOV (Rs)": round(part["gmv"].sum() / city_orders, 2),
-            "Margin per night order (Rs)": round(
-                (city_margin_before_store - city_store_cost) / city_orders, 2
-            ),
+
+    # Use all 8 weeks and both experiment groups for this city table.
+    night_data = data[data["is_night"]]
+    city_rows = []
+    for city in cities:
+        part = night_data[night_data["city"] == city]
+        city_orders = part["orders"].sum()
+        city_margin_before_store = (
+            part["net_revenue"].sum()
+            - part["rider_cost"].sum()
+            - PACKAGING_COST * city_orders
+        )
+        city_store_cost = NIGHT_STORES_PER_CITY * 56 * STORE_COST_PER_NIGHT
+        city_rows.append(
+            {
+                "City": city,
+                "Night orders": int(city_orders),
+                "Orders per store-night": round(
+                    city_orders / (NIGHT_STORES_PER_CITY * 56), 2
+                ),
+                "AOV (Rs)": round(part["gmv"].sum() / city_orders, 2),
+                "Margin per night order (Rs)": round(
+                    (city_margin_before_store - city_store_cost) / city_orders, 2
+                ),
+            }
+        )
+    city_table = pd.DataFrame(city_rows)
+    st.dataframe(city_table, hide_index=True, use_container_width=True)
+
+    # Horizontal bars, so the city names on the left are easy to read.
+    with st.container(border=True):
+        st.markdown("**Margin per night order by city (Rs)**")
+        st.caption(
+            "Every city loses money at night. Bengaluru is close to zero. "
+            "Hyderabad and Gurugram lose the most."
+        )
+        margin_chart = (
+            alt.Chart(city_table)
+            .mark_bar()
+            .encode(
+                x=alt.X(
+                    "Margin per night order (Rs):Q",
+                    title="Margin per night order (Rs)",
+                ),
+                y=alt.Y(
+                    "City:N",
+                    sort=alt.EncodingSortField(
+                        field="Margin per night order (Rs)", order="descending"
+                    ),
+                    title=None,
+                    axis=alt.Axis(labelFontSize=14),
+                ),
+                tooltip=["City", "Margin per night order (Rs)"],
+            )
+            .properties(height=220)
+        )
+        st.altair_chart(margin_chart, use_container_width=True)
+
+    st.markdown("**Night repeat rate by city, since launch**")
+    repeat_table = repeat.rename(
+        columns={
+            "city": "City",
+            "night_customers": "Night customers",
+            "customers_with_2_or_more": "Customers with 2+ orders",
+            "repeat_rate_percent": "Repeat rate %",
         }
     )
-city_table = pd.DataFrame(city_rows)
-st.dataframe(city_table, hide_index=True, use_container_width=True)
-
-chart_data = city_table.set_index("City")[["Margin per night order (Rs)"]]
-st.bar_chart(chart_data)
-
-st.write("Night repeat rate by city, since launch:")
-st.dataframe(repeat, hide_index=True, use_container_width=True)
-st.caption(
-    "Overall, 7,687 of 8,968 night customers ordered 2 or more times. "
-    "The repeat rate is 85.72%, so night users do come back."
-)
+    st.dataframe(repeat_table, hide_index=True, use_container_width=True)
+    st.caption(
+        "Overall, 7,687 of 8,968 night customers ordered 2 or more times. "
+        "The repeat rate is 85.72%, so night users do come back."
+    )
 
 # ---------------- Experiment result by week ----------------
-st.subheader("Free delivery experiment by week")
-st.write(
-    "Free delivery gave 14.85% more night orders per assigned user over "
-    "8 weeks. But the lift fell every few weeks and reached -0.03% in "
-    "week 8. So the effect faded with time."
-)
-
-experiment_rows = []
-for week in weeks:
-    part = night_data[night_data["week"] == week]
-    free_orders = part.loc[
-        part["experiment_group"] == "free_delivery", "orders"
-    ].sum()
-    control_orders = part.loc[part["experiment_group"] == "control", "orders"].sum()
-    free_per_user = free_orders / ASSIGNED_USERS["free_delivery"]
-    control_per_user = control_orders / ASSIGNED_USERS["control"]
-    experiment_rows.append(
-        {
-            "Week": week,
-            "Free delivery orders per user": round(free_per_user, 4),
-            "Control orders per user": round(control_per_user, 4),
-            "Lift %": round(100 * (free_per_user / control_per_user - 1), 2),
-        }
+with st.container(border=True):
+    st.subheader("Free delivery experiment by week")
+    st.write(
+        "Free delivery gave 14.85% more night orders per assigned user over "
+        "8 weeks. But the lift fell every few weeks and reached -0.03% in "
+        "week 8. So the effect faded with time."
     )
-experiment_table = pd.DataFrame(experiment_rows)
-st.dataframe(experiment_table, hide_index=True, use_container_width=True)
-st.line_chart(experiment_table.set_index("Week")[["Lift %"]])
+
+    experiment_rows = []
+    for week in weeks:
+        part = night_data[night_data["week"] == week]
+        free_orders = part.loc[
+            part["experiment_group"] == "free_delivery", "orders"
+        ].sum()
+        control_orders = part.loc[part["experiment_group"] == "control", "orders"].sum()
+        free_per_user = free_orders / ASSIGNED_USERS["free_delivery"]
+        control_per_user = control_orders / ASSIGNED_USERS["control"]
+        experiment_rows.append(
+            {
+                "Week": week,
+                "Free delivery orders per user": round(free_per_user, 4),
+                "Control orders per user": round(control_per_user, 4),
+                "Lift %": round(100 * (free_per_user / control_per_user - 1), 2),
+            }
+        )
+    experiment_table = pd.DataFrame(experiment_rows)
+    st.dataframe(experiment_table, hide_index=True, use_container_width=True)
+    with st.container(border=True):
+        st.markdown("**Free delivery lift by week (%)**")
+        st.caption(
+            "Lift means how many more night orders the free delivery group "
+            "placed than the control group. By week 8 the lift is gone."
+        )
+        lift_chart = (
+            alt.Chart(experiment_table)
+            .mark_line(point=True)
+            .encode(
+                x=alt.X(
+                    "Week:Q",
+                    title="Week since launch",
+                    scale=alt.Scale(domain=[1, 8]),
+                    axis=alt.Axis(values=[1, 2, 3, 4, 5, 6, 7, 8], format="d"),
+                ),
+                y=alt.Y("Lift %:Q", title="Lift %"),
+                tooltip=["Week", "Lift %"],
+            )
+            .properties(height=260)
+        )
+        st.altair_chart(lift_chart, use_container_width=True)
 
 # ---------------- Scenario checker ----------------
-st.subheader("Scenario checker: fewer night stores")
-st.write(
-    "Pick a city and change the number of night stores. This check keeps "
-    "the same total night orders and the same margin before store cost. "
-    "Only the store cost changes. In real life, some orders may be lost "
-    "if a store is far away, so treat this as a simple check."
-)
+with st.container(border=True):
+    st.subheader("Scenario checker: fewer night stores")
+    st.write(
+        "Pick a city and change the number of night stores. This check keeps "
+        "the same total night orders and the same margin before store cost. "
+        "Only the store cost changes. In real life, some orders may be lost "
+        "if a store is far away, so treat this as a simple check."
+    )
 
-scenario_city = st.selectbox("City for scenario", ["Hyderabad", "Gurugram", "Bengaluru", "Mumbai"])
-scenario_stores = st.slider("Night stores in this city", 1, 4, 2)
-scenario_fee = st.slider("Delivery fee charged to every night order (Rs)", 0, 25, 25)
+    scenario_city = st.selectbox("City for scenario", ["Hyderabad", "Gurugram", "Bengaluru", "Mumbai"])
+    scenario_stores = st.slider("Night stores in this city", 1, 4, 2)
+    scenario_fee = st.slider("Delivery fee charged to every night order (Rs)", 0, 25, 25)
 
-part = night_data[night_data["city"] == scenario_city]
-scenario_orders = part["orders"].sum()
-scenario_margin_before_store = (
-    part["net_revenue"].sum()
-    - part["rider_cost"].sum()
-    - PACKAGING_COST * scenario_orders
-)
-# Today only the control group pays Rs 25, so the average fee is lower.
-# Charging every order the selected fee adds the difference per order.
-average_fee_today = part["delivery_fee"].sum() / scenario_orders
-fee_gain_per_order = scenario_fee - average_fee_today
+    part = night_data[night_data["city"] == scenario_city]
+    scenario_orders = part["orders"].sum()
+    scenario_margin_before_store = (
+        part["net_revenue"].sum()
+        - part["rider_cost"].sum()
+        - PACKAGING_COST * scenario_orders
+    )
+    # Today only the control group pays Rs 25, so the average fee is lower.
+    # Charging every order the selected fee adds the difference per order.
+    average_fee_today = part["delivery_fee"].sum() / scenario_orders
+    fee_gain_per_order = scenario_fee - average_fee_today
 
-scenario_store_cost = scenario_stores * 56 * STORE_COST_PER_NIGHT
-scenario_margin = (
-    scenario_margin_before_store
-    + fee_gain_per_order * scenario_orders
-    - scenario_store_cost
-) / scenario_orders
-orders_per_store_night = scenario_orders / (scenario_stores * 56)
+    scenario_store_cost = scenario_stores * 56 * STORE_COST_PER_NIGHT
+    scenario_margin = (
+        scenario_margin_before_store
+        + fee_gain_per_order * scenario_orders
+        - scenario_store_cost
+    ) / scenario_orders
+    orders_per_store_night = scenario_orders / (scenario_stores * 56)
 
-col1, col2, col3 = st.columns(3)
-col1.metric("Orders per store-night", f"{orders_per_store_night:.2f}")
-col2.metric("Store cost per order (Rs)", f"{scenario_store_cost / scenario_orders:.2f}")
-col3.metric("Margin per night order (Rs)", f"{scenario_margin:.2f}")
+    col1, col2, col3 = st.columns(3)
+    col1.metric("Orders per store-night", f"{orders_per_store_night:.2f}")
+    col2.metric("Store cost per order (Rs)", f"{scenario_store_cost / scenario_orders:.2f}")
+    col3.metric("Margin per night order (Rs)", f"{scenario_margin:.2f}")
 
-st.caption(
-    "Example: Hyderabad with 2 stores instead of 4 gives about 45.19 orders "
-    "per store-night. That is close to Bengaluru today at 44.96. "
-    "With the current average fee, Hyderabad margin improves from Rs -52.14 "
-    "to about Rs -1.24 per order. Set the fee slider to 12 to see a result "
-    "close to today's average fee."
-)
+    st.caption(
+        "Look at margin per night order after changing the sliders. Example: "
+        "Hyderabad with 2 stores and today's average fee (slider near 12) "
+        "improves from Rs -52.14 to about Rs -1.24 per order."
+    )
 
 # ---------------- Ask the data ----------------
 # This is a simple rule-based section. It does not call any AI service.
@@ -438,37 +504,39 @@ def answer_question(question):
     )
 
 
-st.subheader("Ask the data")
-st.write(
-    "Ask a simple question about the night delivery result. "
-    "These are rule-based answers calculated from the same summary table "
-    "used above. No external AI service is used."
-)
+with st.container(border=True):
+    st.subheader("Ask the data")
+    st.write(
+        "Click an example question, or type your own below. Answers are "
+        "calculated from the same summary table used above. "
+        "No external AI service is used."
+    )
 
-example_questions = [
-    "Which city loses most at night?",
-    "What is the night margin?",
-    "What is the free delivery lift?",
-    "What happens if Hyderabad uses 2 stores?",
-]
-example_columns = st.columns(2)
-for index, example in enumerate(example_questions):
-    if example_columns[index % 2].button(example):
-        st.session_state["ask_question"] = example
+    example_questions = [
+        "Which city loses most at night?",
+        "What is the night margin?",
+        "What is the free delivery lift?",
+        "What happens if Hyderabad uses 2 stores?",
+    ]
+    example_columns = st.columns(2)
+    for index, example in enumerate(example_questions):
+        if example_columns[index % 2].button(example):
+            st.session_state["ask_question"] = example
 
-typed_question = st.text_input(
-    "Your question",
-    key="ask_question",
-    placeholder="Example: What is the break-even orders per store-night?",
-)
-if typed_question:
-    st.info(answer_question(typed_question))
+    typed_question = st.text_input(
+        "Your question",
+        key="ask_question",
+        placeholder="Example: What is the break-even orders per store-night?",
+    )
+    if typed_question:
+        st.info(answer_question(typed_question))
 
-st.subheader("How to read this dashboard")
-st.write(
-    "Night delivery is not losing money in the same way in every city. "
-    "The main problem is low orders per store in Hyderabad and Gurugram. "
-    "Free delivery helped at first but the lift faded to zero by week 8. "
-    "So the decision should be city by city and free delivery should not "
-    "be permanent for everyone."
-)
+with st.container(border=True):
+    st.subheader("How to read this dashboard")
+    st.write(
+        "Night delivery is not losing money in the same way in every city. "
+        "The main problem is low orders per store in Hyderabad and Gurugram. "
+        "Free delivery helped at first but the lift faded to zero by week 8. "
+        "So the decision should be city by city and free delivery should not "
+        "be permanent for everyone."
+    )
