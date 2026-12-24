@@ -234,6 +234,186 @@ st.caption(
     "close to today's average fee."
 )
 
+# ---------------- Ask the data ----------------
+# This is a simple rule-based section. It does not call any AI service.
+# It matches keywords in the question and calculates the answer from the
+# same summary table used by the rest of the dashboard.
+
+def night_city_numbers(city):
+    part = night_data[night_data["city"] == city]
+    city_orders = part["orders"].sum()
+    margin_before_store = (
+        part["net_revenue"].sum()
+        - part["rider_cost"].sum()
+        - PACKAGING_COST * city_orders
+    )
+    store_cost = NIGHT_STORES_PER_CITY * 56 * STORE_COST_PER_NIGHT
+    return {
+        "orders": city_orders,
+        "margin": (margin_before_store - store_cost) / city_orders,
+        "margin_before_store": margin_before_store,
+        "orders_per_store_night": city_orders / (NIGHT_STORES_PER_CITY * 56),
+        "break_even": STORE_COST_PER_NIGHT / (margin_before_store / city_orders),
+    }
+
+
+def answer_question(question):
+    text = question.lower().strip()
+    if not text:
+        return ""
+
+    night_orders_total = night_data["orders"].sum()
+    night_margin_before_store = (
+        night_data["net_revenue"].sum()
+        - night_data["rider_cost"].sum()
+        - PACKAGING_COST * night_orders_total
+    )
+    night_store_cost = 16 * 56 * STORE_COST_PER_NIGHT
+    night_margin = (night_margin_before_store - night_store_cost) / night_orders_total
+
+    # Scenario question first, because it also contains a city name.
+    if "2 store" in text or "two store" in text or "reduce" in text and "store" in text:
+        answers = []
+        for city in ["Hyderabad", "Gurugram"]:
+            if city.lower() in text or "hyderabad" not in text and "gurugram" not in text:
+                numbers = night_city_numbers(city)
+                two_store_cost = 2 * 56 * STORE_COST_PER_NIGHT
+                new_margin = (
+                    numbers["margin_before_store"] - two_store_cost
+                ) / numbers["orders"]
+                answers.append(
+                    f"{city} margin would improve from Rs {numbers['margin']:.2f} "
+                    f"to about Rs {new_margin:.2f} per night order."
+                )
+        return (
+            " ".join(answers)
+            + " Calculation: same night orders and same margin before store cost, "
+            "but store cost is charged for 2 stores instead of 4 for 56 nights. "
+            "This assumes customers still order from the remaining stores."
+        )
+
+    if "break" in text and "even" in text or "how many orders" in text and "store" in text:
+        break_even = STORE_COST_PER_NIGHT / (
+            night_margin_before_store / night_orders_total
+        )
+        return (
+            f"A night store needs about {break_even:.2f} orders per night to break even. "
+            "Calculation: Rs 2,300 store cost per night divided by margin before "
+            f"store cost of Rs {night_margin_before_store / night_orders_total:.2f} per order."
+        )
+
+    if "free delivery" in text or "lift" in text or "experiment" in text:
+        free_orders = night_data.loc[
+            night_data["experiment_group"] == "free_delivery", "orders"
+        ].sum()
+        control_orders = night_data.loc[
+            night_data["experiment_group"] == "control", "orders"
+        ].sum()
+        free_per_user = free_orders / ASSIGNED_USERS["free_delivery"]
+        control_per_user = control_orders / ASSIGNED_USERS["control"]
+        lift = 100 * (free_per_user / control_per_user - 1)
+        return (
+            f"Free delivery gave {free_per_user:.4f} night orders per assigned user, "
+            f"against {control_per_user:.4f} in control. The lift is {lift:.2f}%. "
+            "Calculation: night orders in each group divided by all assigned users "
+            "in that group, including users who never ordered at night. "
+            "The weekly lift still fell to about zero by week 8."
+        )
+
+    if "repeat" in text or "come back" in text or "again" in text:
+        night_customers = repeat["night_customers"].sum()
+        repeat_customers = repeat["customers_with_2_or_more"].sum()
+        repeat_rate = 100 * repeat_customers / night_customers
+        return (
+            f"The night repeat rate is {repeat_rate:.2f}%. "
+            f"Calculation: {repeat_customers:,.0f} of {night_customers:,.0f} night "
+            "customers placed 2 or more night orders since launch."
+        )
+
+    day_data = data[~data["is_night"]]
+    if "on time" in text or "on-time" in text or "late" in text:
+        night_on_time = 100 * night_data["on_time_orders"].sum() / night_orders_total
+        day_on_time = 100 * day_data["on_time_orders"].sum() / day_data["orders"].sum()
+        return (
+            f"Night on-time rate is {night_on_time:.2f}% and day on-time rate is "
+            f"{day_on_time:.2f}%. Calculation: on-time delivered orders divided by "
+            "all delivered orders since launch, separately for night and day."
+        )
+
+    if "aov" in text or "order value" in text or "basket" in text or "spend" in text:
+        night_aov = night_data["gmv"].sum() / night_orders_total
+        day_aov = day_data["gmv"].sum() / day_data["orders"].sum()
+        return (
+            f"Night AOV is Rs {night_aov:.2f} and day AOV is Rs {day_aov:.2f}. "
+            "Calculation: total GMV divided by delivered orders since launch, "
+            "separately for night and day."
+        )
+
+    city_numbers = {city: night_city_numbers(city) for city in cities}
+    if "which city" in text or "worst" in text or "most" in text and "los" in text:
+        worst_city = min(city_numbers, key=lambda city: city_numbers[city]["margin"])
+        best_city = max(city_numbers, key=lambda city: city_numbers[city]["margin"])
+        return (
+            f"{worst_city} loses the most at night, at Rs "
+            f"{city_numbers[worst_city]['margin']:.2f} per night order. "
+            f"{best_city} is closest to break-even at Rs "
+            f"{city_numbers[best_city]['margin']:.2f} per night order. "
+            "Calculation: city margin before store cost minus 4 stores for 56 nights "
+            "at Rs 2,300 per store-night, divided by city night orders."
+        )
+
+    for city in cities:
+        if city.lower() in text:
+            numbers = city_numbers[city]
+            return (
+                f"{city} margin is Rs {numbers['margin']:.2f} per night order, with "
+                f"{numbers['orders_per_store_night']:.2f} orders per store-night. "
+                "Calculation: city margin before store cost minus 4 stores for 56 "
+                "nights at Rs 2,300 per store-night, divided by city night orders."
+            )
+
+    if "margin" in text or "profit" in text or "loss" in text or "losing" in text or "money" in text:
+        return (
+            f"Night orders lose Rs {abs(night_margin):.2f} per order overall, so the "
+            f"night margin is Rs {night_margin:.2f} per order. "
+            "Calculation: net revenue minus rider cost, Rs 7 packaging and night "
+            "store cost for 16 stores over 56 nights, divided by 29,343 night orders."
+        )
+
+    return (
+        "I cannot answer that question from this summary table. "
+        "Try asking about night margin, which city loses most, break-even orders "
+        "per store-night, free delivery lift, repeat rate, on-time rate, AOV, "
+        "a city margin, or using 2 stores in Hyderabad or Gurugram."
+    )
+
+
+st.subheader("Ask the data")
+st.write(
+    "Ask a simple question about the night delivery result. "
+    "These are rule-based answers calculated from the same summary table "
+    "used above. No external AI service is used."
+)
+
+example_questions = [
+    "Which city loses most at night?",
+    "What is the night margin?",
+    "What is the free delivery lift?",
+    "What happens if Hyderabad uses 2 stores?",
+]
+example_columns = st.columns(2)
+for index, example in enumerate(example_questions):
+    if example_columns[index % 2].button(example):
+        st.session_state["ask_question"] = example
+
+typed_question = st.text_input(
+    "Your question",
+    key="ask_question",
+    placeholder="Example: What is the break-even orders per store-night?",
+)
+if typed_question:
+    st.info(answer_question(typed_question))
+
 st.subheader("How to read this dashboard")
 st.write(
     "Night delivery is not losing money in the same way in every city. "

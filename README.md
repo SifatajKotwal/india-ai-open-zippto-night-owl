@@ -49,6 +49,11 @@ streamlit run app.py
 
 The dashboard reads grouped summary files in the `dashboard` folder, so it does not need the raw data.
 
+## Bonus checks
+
+- Daytime halo test and 4-week night demand forecast are in `notebooks/02_bonus_halo_and_forecast.ipynb`.
+- The dashboard has an "Ask the data" section. It answers simple questions with rule-based calculations from the same summary table used by the dashboard. It does not use any external AI service or API key.
+
 ## Status
 
 Analysis, dashboard code, report and CFO memo are ready. The live dashboard link and public report link will be added here after deploy.

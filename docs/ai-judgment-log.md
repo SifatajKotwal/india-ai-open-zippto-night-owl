@@ -17,6 +17,7 @@ AI tools were allowed in this challenge, so I used AI as an assistant. This log 
 - **Margin checked by hand.** I calculated the night margin build-up myself: net revenue Rs 113.71, minus rider Rs 58, minus packaging Rs 7, minus store cost Rs 70.23, gives Rs -21.52 per order. Store cost is 16 stores times 56 nights times Rs 2,300, divided by 29,343 night orders.
 - **Experiment denominator checked.** I made sure all assigned users stay in the denominator, including users who never ordered at night. Dropping them would make the lift look bigger than it is.
 - **Dashboard numbers reconciled.** The dashboard reads grouped totals from the cleaned data. I checked that the headline numbers with all filters selected match the report numbers.
+- **Ask the data checked.** The dashboard "Ask the data" section is rule-based and uses only the dashboard summary table, with no external AI service. I tested its answers against the report numbers, including night margin Rs -21.52, Hyderabad Rs -52.14, free delivery lift 14.85% and repeat rate 85.72%. If a question is not understood, it says so instead of guessing.
 - **Definitions kept fixed.** Night is 00:00 to 04:00 IST and since launch is 28 September 2026 or later, in the notebook, SQL, dashboard and report. I did not let the definition change between files.
 
 ## One place AI was wrong
