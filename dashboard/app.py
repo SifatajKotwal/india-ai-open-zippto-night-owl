@@ -17,25 +17,67 @@ import streamlit as st
 
 st.set_page_config(page_title="Zippto Night Owl", layout="wide")
 
-# Make small text easier to read on the white background.
-# Captions and the decision box were too pale in screenshots.
+# Make every piece of text dark and easy to read on the white
+# background, and keep clear space between the section boxes.
+# Small text looked pale and sections looked merged in screenshots.
 st.markdown(
     """
     <style>
+    [data-testid="stMarkdownContainer"] p,
+    [data-testid="stMarkdownContainer"] li {
+        color: #111827;
+        font-size: 1.05rem;
+        line-height: 1.55;
+    }
     [data-testid="stCaptionContainer"],
     [data-testid="stCaptionContainer"] p {
-        color: #374151;
-        font-size: 0.95rem;
+        color: #1F2937;
+        font-size: 1rem;
+        line-height: 1.5;
     }
     [data-testid="stAlert"] p {
-        color: #1F2937;
+        color: #111827;
+        font-size: 1.05rem;
     }
     [data-testid="stSidebar"] label,
-    [data-testid="stSidebar"] p {
-        color: #1F2937;
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] h2 {
+        color: #111827;
     }
     [data-testid="stWidgetLabel"] p {
+        color: #111827;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    [data-testid="stMetricLabel"] p {
         color: #1F2937;
+        font-weight: 600;
+        font-size: 1rem;
+    }
+    [data-testid="stMetricValue"] {
+        color: #111827;
+    }
+    [data-testid="stTable"] table {
+        width: 100%;
+        font-size: 1rem;
+    }
+    [data-testid="stTable"] th {
+        background-color: #EEF2F5;
+        color: #111827;
+        font-weight: 700;
+        text-align: left;
+        padding: 0.55rem 0.7rem;
+    }
+    [data-testid="stTable"] td {
+        color: #111827;
+        padding: 0.5rem 0.7rem;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        margin-bottom: 1.6rem;
+    }
+    .stButton button p {
+        color: #111827;
+        font-weight: 600;
     }
     </style>
     """,
@@ -43,22 +85,32 @@ st.markdown(
 )
 
 
-# Each topic heading gets its own deep colour, bold, so a new section
-# is easy to spot while scrolling. Colours stay muted and professional.
+# Each topic gets a full-width coloured banner with white bold text,
+# so a new section is impossible to miss while scrolling.
+# Colours stay deep and muted, one colour per topic.
 def section_heading(text, colour):
     st.markdown(
-        f'<h3 style="color:{colour}; font-weight:700; font-size:1.5rem; '
-        f'margin:0.2rem 0 0.6rem 0;">{text}</h3>',
+        f'<div style="background-color:{colour}; color:#FFFFFF; '
+        f'font-weight:700; font-size:1.45rem; line-height:1.3; '
+        f'padding:0.65rem 1rem; border-radius:8px; '
+        f'margin:0 0 0.9rem 0;">{text}</div>',
         unsafe_allow_html=True,
     )
 
 
 def small_heading(text, colour):
     st.markdown(
-        f'<p style="color:{colour}; font-weight:700; font-size:1rem; '
-        f'margin:0.4rem 0 0.3rem 0;">{text}</p>',
+        f'<p style="color:{colour}; font-weight:700; font-size:1.12rem; '
+        f'margin:0.5rem 0 0.35rem 0;">{text}</p>',
         unsafe_allow_html=True,
     )
+
+
+def show_table(table, index_column):
+    # Plain HTML table instead of the grid widget, so the header row
+    # can be styled dark and bold with the CSS above.
+    st.table(table.set_index(index_column))
+
 
 # Load the grouped data. The path is relative to this file, so the app
 # also works when Streamlit Cloud runs it from the repo root.
@@ -122,9 +174,7 @@ with st.container(border=True):
             }
         )
 
-    st.dataframe(
-        pd.DataFrame(decision_rows), hide_index=True, use_container_width=True
-    )
+    show_table(pd.DataFrame(decision_rows), "City")
     st.caption(
         "Look at the Action column first. Margin per order simply means how "
         "much money is left from one order after paying for the rider, "
@@ -251,7 +301,7 @@ with st.container(border=True):
             }
         )
     city_table = pd.DataFrame(city_rows)
-    st.dataframe(city_table, hide_index=True, use_container_width=True)
+    show_table(city_table, "City")
 
     # Horizontal bars, so the city names on the left are easy to read.
     with st.container(border=True):
@@ -331,7 +381,7 @@ with st.container(border=True):
             "repeat_rate_percent": "Repeat rate %",
         }
     )
-    st.dataframe(repeat_table, hide_index=True, use_container_width=True)
+    show_table(repeat_table, "City")
     st.caption(
         "Overall, 7,687 of 8,968 night customers ordered 2 or more times. "
         "The repeat rate is 85.72%, so night users do come back."
@@ -364,7 +414,7 @@ with st.container(border=True):
             }
         )
     experiment_table = pd.DataFrame(experiment_rows)
-    st.dataframe(experiment_table, hide_index=True, use_container_width=True)
+    show_table(experiment_table, "Week")
     with st.container(border=True):
         small_heading("Free delivery lift by week (%)", "#0E7490")
         st.caption(
