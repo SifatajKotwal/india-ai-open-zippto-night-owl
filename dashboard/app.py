@@ -17,6 +17,31 @@ import streamlit as st
 
 st.set_page_config(page_title="Zippto Night Owl", layout="wide")
 
+# Make small text easier to read on the white background.
+# Captions and the decision box were too pale in screenshots.
+st.markdown(
+    """
+    <style>
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p {
+        color: #374151;
+        font-size: 0.95rem;
+    }
+    [data-testid="stAlert"] p {
+        color: #1F2937;
+    }
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p {
+        color: #1F2937;
+    }
+    [data-testid="stWidgetLabel"] p {
+        color: #1F2937;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 # Load the grouped data. The path is relative to this file, so the app
 # also works when Streamlit Cloud runs it from the repo root.
 folder = Path(__file__).parent
