@@ -42,6 +42,24 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+# Each topic heading gets its own deep colour, bold, so a new section
+# is easy to spot while scrolling. Colours stay muted and professional.
+def section_heading(text, colour):
+    st.markdown(
+        f'<h3 style="color:{colour}; font-weight:700; font-size:1.5rem; '
+        f'margin:0.2rem 0 0.6rem 0;">{text}</h3>',
+        unsafe_allow_html=True,
+    )
+
+
+def small_heading(text, colour):
+    st.markdown(
+        f'<p style="color:{colour}; font-weight:700; font-size:1rem; '
+        f'margin:0.4rem 0 0.3rem 0;">{text}</p>',
+        unsafe_allow_html=True,
+    )
+
 # Load the grouped data. The path is relative to this file, so the app
 # also works when Streamlit Cloud runs it from the repo root.
 folder = Path(__file__).parent
@@ -65,7 +83,7 @@ st.write(
 # This top section is for a quick business decision. The detailed
 # filters and checks below it stay the same.
 with st.container(border=True):
-    st.subheader("Decision in simple words")
+    section_heading("Decision in simple words", "#0F766E")
     st.info(
         "Night delivery loses Rs 21.52 per order overall, but not equally "
         "in every city. Keep Bengaluru and Mumbai. Reduce Hyderabad and "
@@ -177,7 +195,7 @@ if night_orders == 0:
 margin_per_order = (margin_before_store - store_cost) / orders
 
 with st.container(border=True):
-    st.subheader("Headline numbers for the selected filters")
+    section_heading("Headline numbers for the selected filters", "#1E40AF")
     col1, col2, col3, col4, col5 = st.columns(5)
     col1.metric("Orders", f"{orders:,.0f}")
     col2.metric("Net GMV (Rs)", f"{net_gmv:,.0f}")
@@ -200,7 +218,7 @@ with st.container(border=True):
 
 # ---------------- Night result by city ----------------
 with st.container(border=True):
-    st.subheader("Night orders by city")
+    section_heading("Night orders by city", "#B42318")
     st.write(
         "Bengaluru is close to break-even at Rs -1.77 per night order. "
         "Hyderabad and Gurugram lose the most because each store gets few "
@@ -237,7 +255,7 @@ with st.container(border=True):
 
     # Horizontal bars, so the city names on the left are easy to read.
     with st.container(border=True):
-        st.markdown("**Margin per night order by city (Rs)**")
+        small_heading("Margin per night order by city (Rs)", "#B42318")
         st.caption(
             "Every city loses money at night. Bengaluru is close to zero. "
             "Hyderabad and Gurugram lose the most."
@@ -304,7 +322,7 @@ with st.container(border=True):
         ).configure_view(stroke=None)
         st.altair_chart(margin_chart, use_container_width=True)
 
-    st.markdown("**Night repeat rate by city, since launch**")
+    small_heading("Night repeat rate by city, since launch", "#B42318")
     repeat_table = repeat.rename(
         columns={
             "city": "City",
@@ -321,7 +339,7 @@ with st.container(border=True):
 
 # ---------------- Experiment result by week ----------------
 with st.container(border=True):
-    st.subheader("Free delivery experiment by week")
+    section_heading("Free delivery experiment by week", "#0E7490")
     st.write(
         "Free delivery gave 14.85% more night orders per assigned user over "
         "8 weeks. But the lift fell every few weeks and reached -0.03% in "
@@ -348,7 +366,7 @@ with st.container(border=True):
     experiment_table = pd.DataFrame(experiment_rows)
     st.dataframe(experiment_table, hide_index=True, use_container_width=True)
     with st.container(border=True):
-        st.markdown("**Free delivery lift by week (%)**")
+        small_heading("Free delivery lift by week (%)", "#0E7490")
         st.caption(
             "Lift means how many more night orders the free delivery group "
             "placed than the control group. By week 8 the lift is gone."
@@ -403,7 +421,7 @@ with st.container(border=True):
 
 # ---------------- Scenario checker ----------------
 with st.container(border=True):
-    st.subheader("Scenario checker: fewer night stores")
+    section_heading("Scenario checker: fewer night stores", "#92400E")
     st.write(
         "Pick a city and change the number of night stores. This check keeps "
         "the same total night orders and the same margin before store cost. "
@@ -601,7 +619,7 @@ def answer_question(question):
 
 
 with st.container(border=True):
-    st.subheader("Ask the data")
+    section_heading("Ask the data", "#6D28D9")
     st.write(
         "Click an example question, or type your own below. Answers are "
         "calculated from the same summary table used above. "
@@ -628,7 +646,7 @@ with st.container(border=True):
         st.info(answer_question(typed_question))
 
 with st.container(border=True):
-    st.subheader("How to read this dashboard")
+    section_heading("How to read this dashboard", "#334155")
     st.write(
         "Night delivery is not losing money in the same way in every city. "
         "The main problem is low orders per store in Hyderabad and Gurugram. "
