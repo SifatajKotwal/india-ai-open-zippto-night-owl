@@ -118,6 +118,11 @@ st.markdown(
 # with white bold text, so a new topic is easy to spot while scrolling.
 TITLE_COLOUR = "#0F766E"
 
+# Graph titles use the same navy blue as the graphs themselves, so
+# each graph and its title clearly belong together. Section titles
+# stay teal.
+GRAPH_TITLE_COLOUR = "#1E40AF"
+
 
 def section_heading(text):
     st.markdown(
@@ -129,9 +134,9 @@ def section_heading(text):
     )
 
 
-def small_heading(text):
+def small_heading(text, colour=TITLE_COLOUR):
     st.markdown(
-        f'<p style="color:{TITLE_COLOUR}; font-weight:700; font-size:1.12rem; '
+        f'<p style="color:{colour}; font-weight:700; font-size:1.12rem; '
         f'margin:0.5rem 0 0.35rem 0;">{text}</p>',
         unsafe_allow_html=True,
     )
@@ -329,7 +334,7 @@ with st.container(border=True):
     # night is the only losing band. City, week and experiment group
     # filters apply. The hour band filter does not, because this
     # graph compares all four bands with each other.
-    small_heading("Margin per order by hour band (Rs)")
+    small_heading("Margin per order by hour band (Rs)", GRAPH_TITLE_COLOUR)
     caption_text(
         "Night is the only losing band. Morning, afternoon and evening "
         "each make about Rs 96 to 98 per order. City, week and experiment "
@@ -474,7 +479,7 @@ with st.container(border=True):
     with city_right:
         # Horizontal bars, so the city names on the left are easy to read.
         with st.container(border=True):
-            small_heading("Margin per night order by city (Rs)")
+            small_heading("Margin per night order by city (Rs)", GRAPH_TITLE_COLOUR)
             caption_text(
                 "Every city loses money at night. Bengaluru is close to zero. "
                 "Hyderabad and Gurugram lose the most."
@@ -591,7 +596,7 @@ with st.container(border=True):
         show_table(experiment_table, "Week")
     with experiment_right:
         with st.container(border=True):
-            small_heading("Free delivery lift by week (%)")
+            small_heading("Free delivery lift by week (%)", GRAPH_TITLE_COLOUR)
             caption_text(
                 "Lift means how many more night orders the free delivery group "
                 "placed than the control group. By week 8 the lift is gone."
