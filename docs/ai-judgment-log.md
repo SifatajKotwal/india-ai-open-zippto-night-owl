@@ -1,6 +1,6 @@
 # AI judgment log
 
-AI tools were allowed in this challenge, so I used AI as an assistant. This log says where it helped, how I checked the work and one place where it was wrong. The business decisions in the report are mine: a city-wise decision, reducing night stores in Hyderabad and Gurugram from 4 to 2, and keeping free delivery only for a limited time.
+AI tools were allowed in this challenge, so I used AI as an assistant. This log says where it helped, how I checked the work and one place where it was wrong. The business decisions in the report are mine: a city-wise decision, reducing night stores from 4 to 2 in Hyderabad and from 4 to 2 in Gurugram, and stopping blanket free delivery in favour of a small targeted test for new night users.
 
 ## Where AI helped
 

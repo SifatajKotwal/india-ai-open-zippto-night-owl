@@ -209,9 +209,11 @@ with st.container(border=True):
     section_heading("Decision in simple words")
     info_text(
         "Night delivery loses Rs 21.52 per order overall, but not equally "
-        "in every city. Keep Bengaluru and Mumbai. Reduce Hyderabad and "
-        "Gurugram night stores from 4 to 2. Keep free delivery only for "
-        "a limited time, not permanently for everyone."
+        "in every city. Keep Bengaluru and Mumbai. Reduce night stores "
+        "from 4 to 2 in Hyderabad, and from 4 to 2 in Gurugram. Stop "
+        "blanket free delivery. Test it only on a new night user's first "
+        "3 night orders within 14 days, minimum basket Rs 499, starting "
+        "in Bengaluru."
     )
 
     # City actions are calculated from the same summary table.
@@ -900,6 +902,8 @@ with st.container(border=True):
         "Night delivery is not losing money in the same way in every city. "
         "The main problem is low orders per store in Hyderabad and Gurugram. "
         "Free delivery helped at first but the lift faded to zero by week 8. "
-        "So the decision should be city by city and free delivery should not "
-        "be permanent for everyone."
+        "So the decision should be city by city. Stop blanket free "
+        "delivery and test it only for new night users: first 3 night "
+        "orders within 14 days, minimum basket Rs 499, starting in "
+        "Bengaluru."
     )

@@ -1,14 +1,14 @@
 # CFO memo: Zippto night delivery
 
 **To:** Chief Financial Officer, Zippto
+
 **From:** Sifataj Kotwal
+
 **Subject:** Keep night delivery city by city, reduce weak city stores and do not make free delivery permanent
 
 ## Decision
 
-Night delivery should not be closed in every city. It should also not continue in the same way in every city.
-
-My decision is to keep night delivery in Bengaluru and Mumbai, reduce night stores in Hyderabad and Gurugram from 4 to 2 in each city and keep free delivery only for a limited time. Free delivery should not be permanent for everyone.
+My decision is to keep night delivery in Bengaluru and Mumbai. Reduce night stores from 4 to 2 in Hyderabad, and from 4 to 2 in Gurugram. Stop blanket free delivery for everyone. Replace it with a small targeted test: free delivery only on a new night user's first 3 night orders within 14 days of their first night order, with a minimum basket of Rs 499, in one city at a time starting with Bengaluru. Measure margin per assigned user against a control group for 4 weeks. Continue only if margin per assigned user is not worse than control and repeat rate improves. Otherwise stop it fully.
 
 ## Why
 
@@ -30,7 +30,7 @@ If Hyderabad and Gurugram run 2 night stores instead of 4 and total orders stay 
 
 Over 8 weeks, the free delivery group placed 0.7467 night orders per assigned user. The control group placed 0.6501. The lift was 14.85%. This overall lift looks strong but the weekly result tells a different story. Lift was 36.57% in week 1, 12.05% in week 3, 7.47% in week 7 and -0.03% in week 8.
 
-AOV was almost the same in both groups, Rs 475.54 with free delivery and Rs 474.54 in control. Margin before store cost was Rs 37.26 per night order with free delivery and Rs 61.99 in control, because the control group paid the Rs 25 delivery fee. So free delivery now gives away the fee without giving extra orders. It should be used only for a limited time, for example a short offer with a clear stop date and a weekly check. It should not be permanent for everyone.
+AOV was almost the same in both groups, Rs 475.54 with free delivery and Rs 474.54 in control. Margin before store cost was Rs 37.26 per night order with free delivery and Rs 61.99 in control, because the control group paid the Rs 25 delivery fee. So free delivery now gives away the fee without giving extra orders. Conversion barely moved, 21.53% against 21.18%, and margin per assigned user was worse with free delivery, Rs 27.82 against Rs 40.30. Repeat rate is already 85.72%, so the habit exists without a subsidy. Three orders are enough to test habit formation without paying for orders that would happen anyway, and the Rs 499 minimum basket protects order value, since night AOV is Rs 475.08. Stop blanket free delivery for everyone. Replace it with a small targeted test: free delivery only on a new night user's first 3 night orders within 14 days of their first night order, with a minimum basket of Rs 499, in one city at a time starting with Bengaluru. Measure margin per assigned user against a control group for 4 weeks. Continue only if margin per assigned user is not worse than control and repeat rate improves. Otherwise stop it fully.
 
 ## Risks and next checks
 
@@ -42,4 +42,4 @@ Second, night refund rate was 2.72% of GMV, higher than the day refund rate of 1
 
 ## Final line
 
-Keep Bengaluru and Mumbai night delivery. Reduce Hyderabad and Gurugram from 4 night stores to 2. Use free delivery only as a limited time offer, not as a permanent benefit for everyone. Review orders per store-night, margin per order, on-time percentage and repeat rate after 4 weeks, then decide the next step with fresh data.
+Keep Bengaluru and Mumbai night delivery. Reduce night stores from 4 to 2 in Hyderabad, and from 4 to 2 in Gurugram. Stop blanket free delivery. Test it only on a new night user's first 3 night orders within 14 days, minimum basket Rs 499, starting in Bengaluru, and continue only if margin per assigned user is not worse than control and repeat rate improves. Review orders per store-night, margin per order, on-time percentage and repeat rate after 4 weeks, then decide the next step with fresh data.

@@ -4,21 +4,33 @@ India AI Open Round 2 report by Sifataj Kotwal, Data Analyst (Build level).
 
 Zippto launched midnight to 4 AM delivery in four cities on 28 September 2026 and waived the delivery fee for a random half of users. The CFO thinks night orders lose money. The growth team thinks night delivery builds a habit. This report settles the question with the data.
 
-Night means orders placed between 00:00 and 04:00 IST. Since launch means orders placed on or after 28 September 2026, 00:00 IST. All answers use cleaned, delivered orders. The cleaning steps are in `notebooks/01_data_cleaning_and_answers.ipynb`, the queries are in `sql/12_business_questions.sql` and the full data quality log is in `docs/data-quality-log.md`.
+Night means orders placed between 00:00 and 04:00 IST. Since launch means orders placed on or after 28 September 2026, 00:00 IST. All answers use cleaned, delivered orders. The cleaning steps are in `notebooks/01_data_cleaning_and_answers.ipynb`, the queries are in `sql/12_business_questions.sql` the full data quality log is in `docs/data-quality-log.md` and the AI judgment log is in `docs/ai-judgment-log.md`.
 
-## Decision first
+## Recommendation
 
 Night delivery should not be closed in every city. It should also not continue in the same way in every city.
 
 My decision is:
 
 1. Keep night delivery in Bengaluru and Mumbai.
-2. Reduce night stores in Hyderabad and Gurugram from 4 to 2 in each city.
-3. Keep free delivery only for a limited time. It should not be permanent for everyone.
+2. Reduce night stores from 4 to 2 in Hyderabad, and from 4 to 2 in Gurugram.
+3. Stop blanket free delivery for everyone. Replace it with a small targeted test: free delivery only on a new night user's first 3 night orders within 14 days of their first night order, with a minimum basket of Rs 499, in one city at a time starting with Bengaluru. Measure margin per assigned user against a control group for 4 weeks. Continue only if margin per assigned user is not worse than control and repeat rate improves. Otherwise stop it fully.
 
 The reason is simple. Night orders lose Rs 21.52 per order overall, but the loss is not equal in every city. Bengaluru loses only Rs 1.77 per night order and is close to break-even. Hyderabad loses Rs 52.14 and Gurugram loses Rs 50.65. The main problem is low orders per store in the weak cities, not low order value. Free delivery helped in the first weeks, but by week 8 the lift had faded to about zero, so giving the fee away permanently does not make sense.
 
 The one-page CFO memo is at the end of this report and also in `report/cfo-memo.md`.
+
+### Key numbers
+
+| Measure | Result |
+|---|---|
+| Night margin per order | Rs -21.52 |
+| Day margin per order | Rs 97.17 |
+| Best night city | Bengaluru, Rs -1.77 per order |
+| Weakest night cities | Hyderabad Rs -52.14, Gurugram Rs -50.65 per order |
+| Break-even level | About 47 orders per store-night |
+| Free delivery lift | 36.57% in week 1, -0.03% in week 8 |
+| Night repeat rate | 85.72% |
 
 ## Data quality summary
 
@@ -133,7 +145,7 @@ On-time performance was the same in both groups, 80.36% with free delivery and 8
 
 ### Could this result be wrong?
 
-The overall lift is statistically clear, but three things limit what we can claim. First, the lift faded to zero by week 8, so the 8-week average lift of 14.85% overstates what free delivery would do if it continued. Second, conversion barely moved, so we cannot claim free delivery built a new habit. Third, the experiment ran in the launch period, when night delivery itself was new. A later test, after night delivery is normal, could give a smaller lift. That is why my recommendation is a limited time offer with a stop date and a weekly check, not a permanent benefit.
+The overall lift is statistically clear, but three things limit what we can claim. First, the lift faded to zero by week 8, so the 8-week average lift of 14.85% overstates what free delivery would do if it continued. Second, conversion barely moved, so we cannot claim free delivery built a new habit. Third, the experiment ran in the launch period, when night delivery itself was new. A later test, after night delivery is normal, could give a smaller lift. That is why my recommendation is to stop blanket free delivery and run only a small targeted test. The reason is clear from the experiment. Lift faded to zero by week 8. Conversion barely moved, 21.53% against 21.18%, so free delivery did not bring many new night users. The lift came from existing users ordering more. Margin per assigned user was worse with free delivery, Rs 27.82 against Rs 40.30 in control. Repeat rate is already 85.72%, so the habit exists without a subsidy. Three orders are enough to test habit formation without paying for orders that would happen anyway, and the Rs 499 minimum basket protects order value, since night AOV is Rs 475.08. Stop blanket free delivery for everyone. Replace it with a small targeted test: free delivery only on a new night user's first 3 night orders within 14 days of their first night order, with a minimum basket of Rs 499, in one city at a time starting with Bengaluru. Measure margin per assigned user against a control group for 4 weeks. Continue only if margin per assigned user is not worse than control and repeat rate improves. Otherwise stop it fully.
 
 ## Bonus checks
 
@@ -149,21 +161,19 @@ Night customers do come back. The repeat rate is 85.72%. Closing night delivery 
 
 There are three risks in my decision. First, reducing stores in Hyderabad and Gurugram can increase delivery distance and delivery time. Orders, on-time percentage and repeat rate should be tracked every week after the change. If orders fall a lot, the saving will be smaller than my simple check. Second, night refund rate is 2.72% of GMV, higher than the day rate of 1.81%. This needs a separate quality check. Third, the forecast assumes demand stays flat. If demand grows, Bengaluru and Mumbai will cross break-even on their own, and the weak cities may need their stores back.
 
-Next checks after the change, reviewed after 4 weeks: orders per store-night against the break-even level of about 47, margin per night order by city, on-time percentage, repeat rate and refund rate. Free delivery should only run as a short offer with a clear stop date, a minimum order value if possible, and a weekly lift check. If lift is near zero for two weeks in a row, stop it.
+Next checks after the change, reviewed after 4 weeks: orders per store-night against the break-even level of about 47, margin per night order by city, on-time percentage, repeat rate and refund rate. Stop blanket free delivery for everyone. Replace it with a small targeted test: free delivery only on a new night user's first 3 night orders within 14 days of their first night order, with a minimum basket of Rs 499, in one city at a time starting with Bengaluru. Measure margin per assigned user against a control group for 4 weeks. Continue only if margin per assigned user is not worse than control and repeat rate improves. Otherwise stop it fully.
 
 ## CFO memo (1 page)
 
-The memo below is also saved as `report/cfo-memo.md`.
-
 **To:** Chief Financial Officer, Zippto
+
 **From:** Sifataj Kotwal
+
 **Subject:** Keep night delivery city by city, reduce weak city stores and do not make free delivery permanent
 
 ### Decision
 
-Night delivery should not be closed in every city. It should also not continue in the same way in every city.
-
-My decision is to keep night delivery in Bengaluru and Mumbai, reduce night stores in Hyderabad and Gurugram from 4 to 2 in each city and keep free delivery only for a limited time. Free delivery should not be permanent for everyone.
+My decision is to keep night delivery in Bengaluru and Mumbai. Reduce night stores from 4 to 2 in Hyderabad, and from 4 to 2 in Gurugram. Stop blanket free delivery for everyone. Replace it with a small targeted test: free delivery only on a new night user's first 3 night orders within 14 days of their first night order, with a minimum basket of Rs 499, in one city at a time starting with Bengaluru. Measure margin per assigned user against a control group for 4 weeks. Continue only if margin per assigned user is not worse than control and repeat rate improves. Otherwise stop it fully.
 
 ### Why
 
@@ -185,7 +195,7 @@ If Hyderabad and Gurugram run 2 night stores instead of 4 and total orders stay 
 
 Over 8 weeks, the free delivery group placed 0.7467 night orders per assigned user. The control group placed 0.6501. The lift was 14.85%. This overall lift looks strong but the weekly result tells a different story. Lift was 36.57% in week 1, 12.05% in week 3, 7.47% in week 7 and -0.03% in week 8.
 
-AOV was almost the same in both groups, Rs 475.54 with free delivery and Rs 474.54 in control. Margin before store cost was Rs 37.26 per night order with free delivery and Rs 61.99 in control, because the control group paid the Rs 25 delivery fee. So free delivery now gives away the fee without giving extra orders. It should be used only for a limited time, for example a short offer with a clear stop date and a weekly check. It should not be permanent for everyone.
+AOV was almost the same in both groups, Rs 475.54 with free delivery and Rs 474.54 in control. Margin before store cost was Rs 37.26 per night order with free delivery and Rs 61.99 in control, because the control group paid the Rs 25 delivery fee. So free delivery now gives away the fee without giving extra orders. Conversion barely moved, 21.53% against 21.18%, and margin per assigned user was worse with free delivery, Rs 27.82 against Rs 40.30. Repeat rate is already 85.72%, so the habit exists without a subsidy. Three orders are enough to test habit formation without paying for orders that would happen anyway, and the Rs 499 minimum basket protects order value, since night AOV is Rs 475.08. Stop blanket free delivery for everyone. Replace it with a small targeted test: free delivery only on a new night user's first 3 night orders within 14 days of their first night order, with a minimum basket of Rs 499, in one city at a time starting with Bengaluru. Measure margin per assigned user against a control group for 4 weeks. Continue only if margin per assigned user is not worse than control and repeat rate improves. Otherwise stop it fully.
 
 ### Risks and next checks
 
@@ -197,4 +207,4 @@ Second, night refund rate was 2.72% of GMV, higher than the day refund rate of 1
 
 ### Final line
 
-Keep Bengaluru and Mumbai night delivery. Reduce Hyderabad and Gurugram from 4 night stores to 2. Use free delivery only as a limited time offer, not as a permanent benefit for everyone. Review orders per store-night, margin per order, on-time percentage and repeat rate after 4 weeks, then decide the next step with fresh data.
+Keep Bengaluru and Mumbai night delivery. Reduce night stores from 4 to 2 in Hyderabad, and from 4 to 2 in Gurugram. Stop blanket free delivery. Test it only on a new night user's first 3 night orders within 14 days, minimum basket Rs 499, starting in Bengaluru, and continue only if margin per assigned user is not worse than control and repeat rate improves. Review orders per store-night, margin per order, on-time percentage and repeat rate after 4 weeks, then decide the next step with fresh data.

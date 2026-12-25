@@ -8,7 +8,7 @@ Zippto, a 10-minute grocery app, launched midnight-to-4 AM delivery in four citi
 
 Night orders lose Rs 21.52 per order overall, but the loss is not equal in every city. Bengaluru loses only Rs 1.77 per night order and is close to break-even. Hyderabad loses Rs 52.14 and Gurugram loses Rs 50.65, mainly because they do only about 23 orders per store-night against a break-even level of about 47. Free delivery lifted night orders by 14.85% over 8 weeks, but the lift fell from 36.57% in week 1 to about zero in week 8.
 
-My decision: keep night delivery in Bengaluru and Mumbai, reduce night stores in Hyderabad and Gurugram from 4 to 2 in each city, and keep free delivery only for a limited time.
+My decision: keep night delivery in Bengaluru and Mumbai, reduce night stores from 4 to 2 in Hyderabad and from 4 to 2 in Gurugram, and stop blanket free delivery. Test free delivery only on a new night user's first 3 night orders within 14 days, minimum basket Rs 499, starting in Bengaluru, and continue only if margin per assigned user is not worse than control and repeat rate improves.
 
 ## Links
 
