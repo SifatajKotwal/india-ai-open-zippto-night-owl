@@ -179,10 +179,15 @@ NIGHT_STORES_PER_CITY = 4
 ASSIGNED_USERS = {"free_delivery": 21098, "control": 20902}
 
 st.title("Zippto Night Owl")
-st.write(
+# Subtitle a little bigger than normal text, so the main question
+# is easy to read right under the title.
+st.markdown(
+    '<p style="font-size:1.25rem; color:#1F2937; line-height:1.55;">'
     "Are late-night orders making or losing money? "
     "This dashboard uses cleaned delivered orders since launch "
     "on 28 September 2026. Night is 00:00 to 04:00 IST."
+    "</p>",
+    unsafe_allow_html=True,
 )
 
 # ---------------- Decision in simple words ----------------
