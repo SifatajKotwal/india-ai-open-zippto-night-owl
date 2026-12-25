@@ -74,7 +74,34 @@ st.markdown(
         padding: 0.5rem 0.7rem;
     }
     [data-testid="stVerticalBlockBorderWrapper"] {
-        margin-bottom: 1.6rem;
+        margin-bottom: 1.1rem;
+    }
+    [data-testid="stMainBlockContainer"] {
+        padding-top: 2.2rem;
+        padding-bottom: 2rem;
+    }
+    [data-testid="stTable"] {
+        overflow-x: auto;
+    }
+    .section-banner {
+        overflow-wrap: break-word;
+    }
+    @media (max-width: 640px) {
+        .section-banner {
+            font-size: 1.2rem !important;
+            padding: 0.55rem 0.8rem !important;
+        }
+        [data-testid="stMarkdownContainer"] p,
+        [data-testid="stMarkdownContainer"] li {
+            font-size: 1rem;
+        }
+        [data-testid="stMetricValue"] {
+            font-size: 1.5rem;
+        }
+        [data-testid="stMainBlockContainer"] {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
     }
     .stButton button p {
         color: #111827 !important;
@@ -94,10 +121,10 @@ TITLE_COLOUR = "#0F766E"
 
 def section_heading(text):
     st.markdown(
-        f'<div style="background-color:{TITLE_COLOUR}; color:#FFFFFF; '
+        f'<div class="section-banner" style="background-color:{TITLE_COLOUR}; color:#FFFFFF; '
         f'font-weight:700; font-size:1.45rem; line-height:1.3; '
         f'padding:0.65rem 1rem; border-radius:8px; '
-        f'margin:0 0 0.9rem 0;">{text}</div>',
+        f'margin:0 0 0.7rem 0;">{text}</div>',
         unsafe_allow_html=True,
     )
 
@@ -292,6 +319,116 @@ with st.container(border=True):
             "So for one experiment group, compare the margin before store cost in the "
             "experiment section below."
         )
+
+    # Margin by hour band, so the judge can see in one graph that
+    # night is the only losing band. City, week and experiment group
+    # filters apply. The hour band filter does not, because this
+    # graph compares all four bands with each other.
+    small_heading("Margin per order by hour band (Rs)")
+    caption_text(
+        "Night is the only losing band. Morning, afternoon and evening "
+        "each make about Rs 96 to 98 per order. City, week and experiment "
+        "group filters apply to this graph."
+    )
+    band_data = data[
+        data["city"].isin(selected_cities) & data["week"].isin(selected_weeks)
+    ]
+    if group_choice != "All users":
+        band_data = band_data[band_data["experiment_group"] == group_choice]
+    short_names = {
+        "00-04 Night": "00-04 Night",
+        "04-12 Morning": "04-12 Morning",
+        "12-18 Afternoon": "12-18 Afternoon",
+        "18-24 Evening": "18-24 Evening",
+    }
+    band_rows = []
+    for band in hour_bands:
+        part = band_data[band_data["hour_band"] == band]
+        band_orders = part["orders"].sum()
+        if band_orders == 0:
+            continue
+        band_margin = (
+            part["net_revenue"].sum()
+            - part["rider_cost"].sum()
+            - PACKAGING_COST * band_orders
+        )
+        if band == "00-04 Night":
+            # Night store cost for the selected cities and weeks.
+            band_margin -= (
+                len(selected_cities)
+                * NIGHT_STORES_PER_CITY
+                * 7
+                * len(selected_weeks)
+                * STORE_COST_PER_NIGHT
+            )
+        band_rows.append(
+            {
+                "Hour band": short_names[band],
+                "Margin per order (Rs)": round(band_margin / band_orders, 2),
+            }
+        )
+    band_table = pd.DataFrame(band_rows)
+    if not band_table.empty:
+        # Navy data colour like the other graphs. The night bar is a
+        # deeper navy because it is the losing band being highlighted.
+        band_bars = (
+            alt.Chart(band_table)
+            .mark_bar(cornerRadiusEnd=4, width=64)
+            .encode(
+                x=alt.X(
+                    "Hour band:N",
+                    sort=hour_bands,
+                    title=None,
+                    axis=alt.Axis(
+                        labelAngle=0,
+                        labelFontSize=13,
+                        labelColor="#1F2937",
+                        domainColor="#D1D5DB",
+                        tickColor="#D1D5DB",
+                    ),
+                ),
+                y=alt.Y(
+                    "Margin per order (Rs):Q",
+                    title="Margin per order (Rs)",
+                    axis=alt.Axis(
+                        gridColor="#E5E7EB",
+                        domainColor="#D1D5DB",
+                        tickColor="#D1D5DB",
+                        labelColor="#374151",
+                        titleColor="#374151",
+                    ),
+                ),
+                color=alt.condition(
+                    alt.datum["Hour band"] == "00-04 Night",
+                    alt.value("#1E3A8A"),
+                    alt.value("#93C5FD"),
+                ),
+                tooltip=["Hour band", "Margin per order (Rs)"],
+            )
+        )
+        # Value labels above the day bars and below the night bar.
+        day_labels = (
+            alt.Chart(band_table[band_table["Margin per order (Rs)"] >= 0])
+            .mark_text(dy=-8, fontSize=13, fontWeight="bold", color="#1F2937")
+            .encode(
+                x=alt.X("Hour band:N", sort=hour_bands),
+                y=alt.Y("Margin per order (Rs):Q"),
+                text=alt.Text("Margin per order (Rs):Q", format=".2f"),
+            )
+        )
+        night_labels = (
+            alt.Chart(band_table[band_table["Margin per order (Rs)"] < 0])
+            .mark_text(dy=14, fontSize=13, fontWeight="bold", color="#1F2937")
+            .encode(
+                x=alt.X("Hour band:N", sort=hour_bands),
+                y=alt.Y("Margin per order (Rs):Q"),
+                text=alt.Text("Margin per order (Rs):Q", format=".2f"),
+            )
+        )
+        band_chart = (band_bars + day_labels + night_labels).properties(
+            height=240, background="#FFFFFF"
+        ).configure_view(stroke=None)
+        st.altair_chart(band_chart, use_container_width=True)
 
 # ---------------- Night result by city ----------------
 with st.container(border=True):
