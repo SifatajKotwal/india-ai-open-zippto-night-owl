@@ -465,77 +465,82 @@ with st.container(border=True):
             }
         )
     city_table = pd.DataFrame(city_rows)
-    show_table(city_table, "City")
-
-    # Horizontal bars, so the city names on the left are easy to read.
-    with st.container(border=True):
-        small_heading("Margin per night order by city (Rs)")
-        caption_text(
-            "Every city loses money at night. Bengaluru is close to zero. "
-            "Hyderabad and Gurugram lose the most."
-        )
-        # All four values are losses. Titles use teal, while graphs and
-        # sliders use one matching navy data colour. A bigger loss gets
-        # a deeper navy. Bengaluru, close to zero, stays a light blue.
-        # The bars go left from zero, which shows the loss direction.
-        margin_bars = (
-            alt.Chart(city_table)
-            .mark_bar(cornerRadiusEnd=4, height=26)
-            .encode(
-                x=alt.X(
-                    "Margin per night order (Rs):Q",
-                    title="Margin per night order (Rs)",
-                    axis=alt.Axis(
-                        gridColor="#E5E7EB",
-                        domainColor="#D1D5DB",
-                        tickColor="#D1D5DB",
-                        labelColor="#374151",
-                        titleColor="#374151",
-                    ),
-                ),
-                y=alt.Y(
-                    "City:N",
-                    sort=alt.EncodingSortField(
-                        field="Margin per night order (Rs)", order="descending"
-                    ),
-                    title=None,
-                    axis=alt.Axis(
-                        labelFontSize=14,
-                        labelColor="#1F2937",
-                        domainColor="#D1D5DB",
-                        tickColor="#D1D5DB",
-                    ),
-                ),
-                color=alt.Color(
-                    "Margin per night order (Rs):Q",
-                    scale=alt.Scale(
-                        domain=[-55, 0], range=["#1E3A8A", "#BFDBFE"]
-                    ),
-                    legend=None,
-                ),
-                tooltip=["City", "Margin per night order (Rs)"],
+    # Table on the left and graph on the right, so the judge can
+    # compare them without scrolling. Repeat rate stays full width
+    # below because its table has four wide columns.
+    city_left, city_right = st.columns([5, 6])
+    with city_left:
+        show_table(city_table, "City")
+    with city_right:
+        # Horizontal bars, so the city names on the left are easy to read.
+        with st.container(border=True):
+            small_heading("Margin per night order by city (Rs)")
+            caption_text(
+                "Every city loses money at night. Bengaluru is close to zero. "
+                "Hyderabad and Gurugram lose the most."
             )
-        )
-        # Value labels just right of the zero line, so every number
-        # is easy to read, even Bengaluru's short bar.
-        margin_labels = (
-            alt.Chart(city_table)
-            .mark_text(align="left", dx=6, fontSize=13, color="#1F2937")
-            .encode(
-                x=alt.X(datum=0),
-                y=alt.Y(
-                    "City:N",
-                    sort=alt.EncodingSortField(
-                        field="Margin per night order (Rs)", order="descending"
+            # All four values are losses. Titles use teal, while graphs and
+            # sliders use one matching navy data colour. A bigger loss gets
+            # a deeper navy. Bengaluru, close to zero, stays a light blue.
+            # The bars go left from zero, which shows the loss direction.
+            margin_bars = (
+                alt.Chart(city_table)
+                .mark_bar(cornerRadiusEnd=4, height=26)
+                .encode(
+                    x=alt.X(
+                        "Margin per night order (Rs):Q",
+                        title="Margin per night order (Rs)",
+                        axis=alt.Axis(
+                            gridColor="#E5E7EB",
+                            domainColor="#D1D5DB",
+                            tickColor="#D1D5DB",
+                            labelColor="#374151",
+                            titleColor="#374151",
+                        ),
                     ),
-                ),
-                text=alt.Text("Margin per night order (Rs):Q", format=".2f"),
+                    y=alt.Y(
+                        "City:N",
+                        sort=alt.EncodingSortField(
+                            field="Margin per night order (Rs)", order="descending"
+                        ),
+                        title=None,
+                        axis=alt.Axis(
+                            labelFontSize=14,
+                            labelColor="#1F2937",
+                            domainColor="#D1D5DB",
+                            tickColor="#D1D5DB",
+                        ),
+                    ),
+                    color=alt.Color(
+                        "Margin per night order (Rs):Q",
+                        scale=alt.Scale(
+                            domain=[-55, 0], range=["#1E3A8A", "#BFDBFE"]
+                        ),
+                        legend=None,
+                    ),
+                    tooltip=["City", "Margin per night order (Rs)"],
+                )
             )
-        )
-        margin_chart = (margin_bars + margin_labels).properties(
-            height=220, background="#FFFFFF"
-        ).configure_view(stroke=None)
-        st.altair_chart(margin_chart, use_container_width=True)
+            # Value labels just right of the zero line, so every number
+            # is easy to read, even Bengaluru's short bar.
+            margin_labels = (
+                alt.Chart(city_table)
+                .mark_text(align="left", dx=6, fontSize=13, color="#1F2937")
+                .encode(
+                    x=alt.X(datum=0),
+                    y=alt.Y(
+                        "City:N",
+                        sort=alt.EncodingSortField(
+                            field="Margin per night order (Rs)", order="descending"
+                        ),
+                    ),
+                    text=alt.Text("Margin per night order (Rs):Q", format=".2f"),
+                )
+            )
+            margin_chart = (margin_bars + margin_labels).properties(
+                height=220, background="#FFFFFF"
+            ).configure_view(stroke=None)
+            st.altair_chart(margin_chart, use_container_width=True)
 
     small_heading("Night repeat rate by city, since launch")
     repeat_table = repeat.rename(
@@ -579,60 +584,65 @@ with st.container(border=True):
             }
         )
     experiment_table = pd.DataFrame(experiment_rows)
-    show_table(experiment_table, "Week")
-    with st.container(border=True):
-        small_heading("Free delivery lift by week (%)")
-        caption_text(
-            "Lift means how many more night orders the free delivery group "
-            "placed than the control group. By week 8 the lift is gone."
-        )
-        # One navy line, matching the graph and slider data colour.
-        lift_line = (
-            alt.Chart(experiment_table)
-            .mark_line(
-                point=alt.OverlayMarkDef(filled=True, size=70, color="#1E40AF"),
-                color="#1E40AF",
-                strokeWidth=3,
+    # Table on the left and graph on the right, same as the city
+    # section above, so scrolling is less.
+    experiment_left, experiment_right = st.columns([5, 6])
+    with experiment_left:
+        show_table(experiment_table, "Week")
+    with experiment_right:
+        with st.container(border=True):
+            small_heading("Free delivery lift by week (%)")
+            caption_text(
+                "Lift means how many more night orders the free delivery group "
+                "placed than the control group. By week 8 the lift is gone."
             )
-            .encode(
-                x=alt.X(
-                    "Week:Q",
-                    title="Week since launch",
-                    scale=alt.Scale(domain=[1, 8]),
-                    axis=alt.Axis(
-                        values=[1, 2, 3, 4, 5, 6, 7, 8],
-                        format="d",
-                        gridColor="#E5E7EB",
-                        domainColor="#D1D5DB",
-                        tickColor="#D1D5DB",
-                        labelColor="#374151",
-                        titleColor="#374151",
+            # One navy line, matching the graph and slider data colour.
+            lift_line = (
+                alt.Chart(experiment_table)
+                .mark_line(
+                    point=alt.OverlayMarkDef(filled=True, size=70, color="#1E40AF"),
+                    color="#1E40AF",
+                    strokeWidth=3,
+                )
+                .encode(
+                    x=alt.X(
+                        "Week:Q",
+                        title="Week since launch",
+                        scale=alt.Scale(domain=[1, 8]),
+                        axis=alt.Axis(
+                            values=[1, 2, 3, 4, 5, 6, 7, 8],
+                            format="d",
+                            gridColor="#E5E7EB",
+                            domainColor="#D1D5DB",
+                            tickColor="#D1D5DB",
+                            labelColor="#374151",
+                            titleColor="#374151",
+                        ),
                     ),
-                ),
-                y=alt.Y(
-                    "Lift %:Q",
-                    title="Lift %",
-                    axis=alt.Axis(
-                        gridColor="#E5E7EB",
-                        domainColor="#D1D5DB",
-                        tickColor="#D1D5DB",
-                        labelColor="#374151",
-                        titleColor="#374151",
+                    y=alt.Y(
+                        "Lift %:Q",
+                        title="Lift %",
+                        axis=alt.Axis(
+                            gridColor="#E5E7EB",
+                            domainColor="#D1D5DB",
+                            tickColor="#D1D5DB",
+                            labelColor="#374151",
+                            titleColor="#374151",
+                        ),
                     ),
-                ),
-                tooltip=["Week", "Lift %"],
+                    tooltip=["Week", "Lift %"],
+                )
             )
-        )
-        # A light dashed zero line, so week 8 touching zero is clear.
-        zero_line = (
-            alt.Chart(pd.DataFrame({"Lift %": [0]}))
-            .mark_rule(color="#9CA3AF", strokeDash=[4, 4])
-            .encode(y="Lift %:Q")
-        )
-        lift_chart = (lift_line + zero_line).properties(
-            height=260, background="#FFFFFF"
-        ).configure_view(stroke=None)
-        st.altair_chart(lift_chart, use_container_width=True)
+            # A light dashed zero line, so week 8 touching zero is clear.
+            zero_line = (
+                alt.Chart(pd.DataFrame({"Lift %": [0]}))
+                .mark_rule(color="#9CA3AF", strokeDash=[4, 4])
+                .encode(y="Lift %:Q")
+            )
+            lift_chart = (lift_line + zero_line).properties(
+                height=260, background="#FFFFFF"
+            ).configure_view(stroke=None)
+            st.altair_chart(lift_chart, use_container_width=True)
 
 # ---------------- Scenario checker ----------------
 with st.container(border=True):
