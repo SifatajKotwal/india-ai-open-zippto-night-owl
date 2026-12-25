@@ -183,7 +183,14 @@ STORE_COST_PER_NIGHT = 2300  # rupees per night store per night
 NIGHT_STORES_PER_CITY = 4
 ASSIGNED_USERS = {"free_delivery": 21098, "control": 20902}
 
-st.title("Zippto Night Owl")
+# Main title in the same deep teal as the section titles, so the
+# dashboard has one clear identity colour.
+st.markdown(
+    f'<h1 style="color:{TITLE_COLOUR}; font-size:2.75rem; '
+    'font-weight:700; line-height:1.2; margin:0 0 0.5rem 0;">'
+    "Zippto Night Owl</h1>",
+    unsafe_allow_html=True,
+)
 # Subtitle a little bigger than normal text, so the main question
 # is easy to read right under the title.
 st.markdown(
