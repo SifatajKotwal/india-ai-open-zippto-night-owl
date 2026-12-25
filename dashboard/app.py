@@ -337,9 +337,11 @@ with st.container(border=True):
             "Every city loses money at night. Bengaluru is close to zero. "
             "Hyderabad and Gurugram lose the most."
         )
-        # All four values are losses, so the bars use a muted red scale.
-        # A bigger loss gets a deeper red. Bengaluru, close to zero,
-        # stays a soft tone.
+        # All four values are losses. The bars use the same teal family
+        # as the titles, so the graphs match the rest of the dashboard.
+        # A bigger loss gets a deeper teal. Bengaluru, close to zero,
+        # stays a light tone. The bars go left from zero, which shows
+        # the loss direction.
         margin_bars = (
             alt.Chart(city_table)
             .mark_bar(cornerRadiusEnd=4, height=26)
@@ -371,7 +373,7 @@ with st.container(border=True):
                 color=alt.Color(
                     "Margin per night order (Rs):Q",
                     scale=alt.Scale(
-                        domain=[-55, 0], range=["#B42318", "#EFB3A8"]
+                        domain=[-55, 0], range=["#0B5C55", "#A9DAD2"]
                     ),
                     legend=None,
                 ),
