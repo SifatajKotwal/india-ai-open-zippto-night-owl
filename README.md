@@ -13,7 +13,7 @@ My decision: keep night delivery in Bengaluru and Mumbai, reduce night stores in
 ## Links
 
 - Live dashboard: https://india-ai-open-zip-ene9pahvp9jnzyvowkeajz.streamlit.app/
-- Full report: [add public report link after upload]
+- Full report: `report/full-report.md` (PDF version: `report/zippto-night-owl-report.pdf`)
 - CFO memo: `report/cfo-memo.md`
 
 ## Definitions
@@ -30,6 +30,7 @@ My decision: keep night delivery in Bengaluru and Mumbai, reduce night stores in
 - `sql/12_business_questions.sql` - SQL queries for the 12 questions
 - `dashboard/` - Streamlit dashboard code and grouped summary data
 - `report/full-report.md` - full report with answer table, unit economics, experiment readout and CFO memo
+- `report/zippto-night-owl-report.pdf` - PDF version of the full report
 - `report/cfo-memo.md` - one-page CFO memo
 - `docs/data-quality-log.md` - every data issue, rows affected and the fix
 - `docs/ai-judgment-log.md` - where AI helped, how I checked it and one place it was wrong
@@ -56,4 +57,4 @@ The dashboard reads grouped summary files in the `dashboard` folder, so it does 
 
 ## Status
 
-Analysis, dashboard code, report and CFO memo are ready. The live dashboard link and public report link will be added here after deploy.
+Analysis, dashboard, report and CFO memo are ready. The dashboard is live at the link above and the full report is linked above.
