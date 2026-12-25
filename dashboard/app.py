@@ -337,11 +337,10 @@ with st.container(border=True):
             "Every city loses money at night. Bengaluru is close to zero. "
             "Hyderabad and Gurugram lose the most."
         )
-        # All four values are losses. The bars use the same teal family
-        # as the titles, so the graphs match the rest of the dashboard.
-        # A bigger loss gets a deeper teal. Bengaluru, close to zero,
-        # stays a light tone. The bars go left from zero, which shows
-        # the loss direction.
+        # All four values are losses. Titles use teal, while graphs and
+        # sliders use one matching navy data colour. A bigger loss gets
+        # a deeper navy. Bengaluru, close to zero, stays a light blue.
+        # The bars go left from zero, which shows the loss direction.
         margin_bars = (
             alt.Chart(city_table)
             .mark_bar(cornerRadiusEnd=4, height=26)
@@ -373,7 +372,7 @@ with st.container(border=True):
                 color=alt.Color(
                     "Margin per night order (Rs):Q",
                     scale=alt.Scale(
-                        domain=[-55, 0], range=["#0B5C55", "#A9DAD2"]
+                        domain=[-55, 0], range=["#1E3A8A", "#BFDBFE"]
                     ),
                     legend=None,
                 ),
@@ -450,12 +449,12 @@ with st.container(border=True):
             "Lift means how many more night orders the free delivery group "
             "placed than the control group. By week 8 the lift is gone."
         )
-        # One calm teal line, matching the dashboard accent colour.
+        # One navy line, matching the graph and slider data colour.
         lift_line = (
             alt.Chart(experiment_table)
             .mark_line(
-                point=alt.OverlayMarkDef(filled=True, size=70, color="#0F766E"),
-                color="#0F766E",
+                point=alt.OverlayMarkDef(filled=True, size=70, color="#1E40AF"),
+                color="#1E40AF",
                 strokeWidth=3,
             )
             .encode(
