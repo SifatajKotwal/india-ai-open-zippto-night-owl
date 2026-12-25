@@ -85,12 +85,15 @@ st.markdown(
 )
 
 
-# Each topic gets a full-width coloured banner with white bold text,
-# so a new section is impossible to miss while scrolling.
-# Colours stay deep and muted, one colour per topic.
-def section_heading(text, colour):
+# One professional colour for every title, so the dashboard looks
+# calm and consistent. Each section title is a full-width teal banner
+# with white bold text, so a new topic is easy to spot while scrolling.
+TITLE_COLOUR = "#0F766E"
+
+
+def section_heading(text):
     st.markdown(
-        f'<div style="background-color:{colour}; color:#FFFFFF; '
+        f'<div style="background-color:{TITLE_COLOUR}; color:#FFFFFF; '
         f'font-weight:700; font-size:1.45rem; line-height:1.3; '
         f'padding:0.65rem 1rem; border-radius:8px; '
         f'margin:0 0 0.9rem 0;">{text}</div>',
@@ -98,9 +101,9 @@ def section_heading(text, colour):
     )
 
 
-def small_heading(text, colour):
+def small_heading(text):
     st.markdown(
-        f'<p style="color:{colour}; font-weight:700; font-size:1.12rem; '
+        f'<p style="color:{TITLE_COLOUR}; font-weight:700; font-size:1.12rem; '
         f'margin:0.5rem 0 0.35rem 0;">{text}</p>',
         unsafe_allow_html=True,
     )
@@ -135,7 +138,7 @@ st.write(
 # This top section is for a quick business decision. The detailed
 # filters and checks below it stay the same.
 with st.container(border=True):
-    section_heading("Decision in simple words", "#0F766E")
+    section_heading("Decision in simple words")
     st.info(
         "Night delivery loses Rs 21.52 per order overall, but not equally "
         "in every city. Keep Bengaluru and Mumbai. Reduce Hyderabad and "
@@ -245,7 +248,7 @@ if night_orders == 0:
 margin_per_order = (margin_before_store - store_cost) / orders
 
 with st.container(border=True):
-    section_heading("Headline numbers for the selected filters", "#1E40AF")
+    section_heading("Headline numbers for the selected filters")
     col1, col2, col3, col4, col5 = st.columns(5)
     col1.metric("Orders", f"{orders:,.0f}")
     col2.metric("Net GMV (Rs)", f"{net_gmv:,.0f}")
@@ -268,7 +271,7 @@ with st.container(border=True):
 
 # ---------------- Night result by city ----------------
 with st.container(border=True):
-    section_heading("Night orders by city", "#B42318")
+    section_heading("Night orders by city")
     st.write(
         "Bengaluru is close to break-even at Rs -1.77 per night order. "
         "Hyderabad and Gurugram lose the most because each store gets few "
@@ -305,7 +308,7 @@ with st.container(border=True):
 
     # Horizontal bars, so the city names on the left are easy to read.
     with st.container(border=True):
-        small_heading("Margin per night order by city (Rs)", "#B42318")
+        small_heading("Margin per night order by city (Rs)")
         st.caption(
             "Every city loses money at night. Bengaluru is close to zero. "
             "Hyderabad and Gurugram lose the most."
@@ -372,7 +375,7 @@ with st.container(border=True):
         ).configure_view(stroke=None)
         st.altair_chart(margin_chart, use_container_width=True)
 
-    small_heading("Night repeat rate by city, since launch", "#B42318")
+    small_heading("Night repeat rate by city, since launch")
     repeat_table = repeat.rename(
         columns={
             "city": "City",
@@ -389,7 +392,7 @@ with st.container(border=True):
 
 # ---------------- Experiment result by week ----------------
 with st.container(border=True):
-    section_heading("Free delivery experiment by week", "#0E7490")
+    section_heading("Free delivery experiment by week")
     st.write(
         "Free delivery gave 14.85% more night orders per assigned user over "
         "8 weeks. But the lift fell every few weeks and reached -0.03% in "
@@ -416,7 +419,7 @@ with st.container(border=True):
     experiment_table = pd.DataFrame(experiment_rows)
     show_table(experiment_table, "Week")
     with st.container(border=True):
-        small_heading("Free delivery lift by week (%)", "#0E7490")
+        small_heading("Free delivery lift by week (%)")
         st.caption(
             "Lift means how many more night orders the free delivery group "
             "placed than the control group. By week 8 the lift is gone."
@@ -471,7 +474,7 @@ with st.container(border=True):
 
 # ---------------- Scenario checker ----------------
 with st.container(border=True):
-    section_heading("Scenario checker: fewer night stores", "#92400E")
+    section_heading("Scenario checker: fewer night stores")
     st.write(
         "Pick a city and change the number of night stores. This check keeps "
         "the same total night orders and the same margin before store cost. "
@@ -669,7 +672,7 @@ def answer_question(question):
 
 
 with st.container(border=True):
-    section_heading("Ask the data", "#6D28D9")
+    section_heading("Ask the data")
     st.write(
         "Click an example question, or type your own below. Answers are "
         "calculated from the same summary table used above. "
@@ -696,7 +699,7 @@ with st.container(border=True):
         st.info(answer_question(typed_question))
 
 with st.container(border=True):
-    section_heading("How to read this dashboard", "#334155")
+    section_heading("How to read this dashboard")
     st.write(
         "Night delivery is not losing money in the same way in every city. "
         "The main problem is low orders per store in Hyderabad and Gurugram. "
