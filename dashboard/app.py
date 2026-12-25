@@ -31,31 +31,32 @@ st.markdown(
     }
     [data-testid="stCaptionContainer"],
     [data-testid="stCaptionContainer"] p {
-        color: #1F2937;
-        font-size: 1rem;
-        line-height: 1.5;
+        color: #1F2937 !important;
+        font-size: 1rem !important;
+        line-height: 1.55 !important;
     }
     [data-testid="stAlert"] p {
-        color: #111827;
-        font-size: 1.05rem;
+        color: #111827 !important;
+        font-size: 1.05rem !important;
+        line-height: 1.55 !important;
     }
     [data-testid="stSidebar"] label,
     [data-testid="stSidebar"] p,
     [data-testid="stSidebar"] h2 {
-        color: #111827;
+        color: #111827 !important;
     }
     [data-testid="stWidgetLabel"] p {
-        color: #111827;
+        color: #111827 !important;
         font-weight: 600;
         font-size: 1rem;
     }
     [data-testid="stMetricLabel"] p {
-        color: #1F2937;
+        color: #1F2937 !important;
         font-weight: 600;
         font-size: 1rem;
     }
     [data-testid="stMetricValue"] {
-        color: #111827;
+        color: #111827 !important;
     }
     [data-testid="stTable"] table {
         width: 100%;
@@ -76,7 +77,7 @@ st.markdown(
         margin-bottom: 1.6rem;
     }
     .stButton button p {
-        color: #111827;
+        color: #111827 !important;
         font-weight: 600;
     }
     </style>
@@ -105,6 +106,29 @@ def small_heading(text):
     st.markdown(
         f'<p style="color:{TITLE_COLOUR}; font-weight:700; font-size:1.12rem; '
         f'margin:0.5rem 0 0.35rem 0;">{text}</p>',
+        unsafe_allow_html=True,
+    )
+
+
+def caption_text(text):
+    # Caption lines use their own styled div with an explicit dark
+    # colour, instead of the built-in caption widget. The built-in
+    # caption style stayed pale grey in screenshots even with CSS
+    # overrides, so the colour is set directly on the element here.
+    st.markdown(
+        f'<div style="color:#1F2937; font-size:1rem; line-height:1.55; '
+        f'margin:0.35rem 0 0.6rem 0;">{text}</div>',
+        unsafe_allow_html=True,
+    )
+
+
+def info_text(text):
+    # Same idea for the pale blue info boxes: explicit dark text on a
+    # light blue background, so it never renders light text on blue.
+    st.markdown(
+        f'<div style="background-color:#EFF6FF; color:#111827; '
+        f'font-size:1.05rem; line-height:1.55; padding:0.85rem 1rem; '
+        f'border-radius:8px; margin:0 0 0.9rem 0;">{text}</div>',
         unsafe_allow_html=True,
     )
 
@@ -139,7 +163,7 @@ st.write(
 # filters and checks below it stay the same.
 with st.container(border=True):
     section_heading("Decision in simple words")
-    st.info(
+    info_text(
         "Night delivery loses Rs 21.52 per order overall, but not equally "
         "in every city. Keep Bengaluru and Mumbai. Reduce Hyderabad and "
         "Gurugram night stores from 4 to 2. Keep free delivery only for "
@@ -178,7 +202,7 @@ with st.container(border=True):
         )
 
     show_table(pd.DataFrame(decision_rows), "City")
-    st.caption(
+    caption_text(
         "Look at the Action column first. Margin per order simply means how "
         "much money is left from one order after paying for the rider, "
         "packaging and keeping the night store open."
@@ -256,14 +280,14 @@ with st.container(border=True):
     col4.metric("Margin per order (Rs)", f"{margin_per_order:,.2f}")
     col5.metric("On-time %", f"{on_time_percent:.2f}%")
 
-    st.caption(
+    caption_text(
         "These five numbers change with the filters on the left. AOV means "
         "average order value. Margin per order is money left after rider, "
         "packaging and night store cost. Select only the 00-04 Night band "
         "to see the night result: Rs -21.52 per order."
     )
     if group_choice != "All users":
-        st.caption(
+        caption_text(
             "Note: night store cost is for all night orders in the selected cities and weeks. "
             "So for one experiment group, compare the margin before store cost in the "
             "experiment section below."
@@ -309,7 +333,7 @@ with st.container(border=True):
     # Horizontal bars, so the city names on the left are easy to read.
     with st.container(border=True):
         small_heading("Margin per night order by city (Rs)")
-        st.caption(
+        caption_text(
             "Every city loses money at night. Bengaluru is close to zero. "
             "Hyderabad and Gurugram lose the most."
         )
@@ -385,7 +409,7 @@ with st.container(border=True):
         }
     )
     show_table(repeat_table, "City")
-    st.caption(
+    caption_text(
         "Overall, 7,687 of 8,968 night customers ordered 2 or more times. "
         "The repeat rate is 85.72%, so night users do come back."
     )
@@ -420,7 +444,7 @@ with st.container(border=True):
     show_table(experiment_table, "Week")
     with st.container(border=True):
         small_heading("Free delivery lift by week (%)")
-        st.caption(
+        caption_text(
             "Lift means how many more night orders the free delivery group "
             "placed than the control group. By week 8 the lift is gone."
         )
@@ -511,7 +535,7 @@ with st.container(border=True):
     col2.metric("Store cost per order (Rs)", f"{scenario_store_cost / scenario_orders:.2f}")
     col3.metric("Margin per night order (Rs)", f"{scenario_margin:.2f}")
 
-    st.caption(
+    caption_text(
         "Look at margin per night order after changing the sliders. Example: "
         "Hyderabad with 2 stores and today's average fee (slider near 12) "
         "improves from Rs -52.14 to about Rs -1.24 per order."
@@ -696,7 +720,7 @@ with st.container(border=True):
         placeholder="Example: What is the break-even orders per store-night?",
     )
     if typed_question:
-        st.info(answer_question(typed_question))
+        info_text(answer_question(typed_question))
 
 with st.container(border=True):
     section_heading("How to read this dashboard")
