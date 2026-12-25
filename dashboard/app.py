@@ -374,8 +374,7 @@ with st.container(border=True):
         )
     band_table = pd.DataFrame(band_rows)
     if not band_table.empty:
-        # Navy data colour like the other graphs. The night bar is a
-        # deeper navy because it is the losing band being highlighted.
+        # One navy data colour for all four bars, like the other graphs.
         band_bars = (
             alt.Chart(band_table)
             .mark_bar(cornerRadiusEnd=4, width=64)
@@ -403,11 +402,7 @@ with st.container(border=True):
                         titleColor="#374151",
                     ),
                 ),
-                color=alt.condition(
-                    alt.datum["Hour band"] == "00-04 Night",
-                    alt.value("#1E3A8A"),
-                    alt.value("#93C5FD"),
-                ),
+                color=alt.value("#1E40AF"),
                 tooltip=["Hour band", "Margin per order (Rs)"],
             )
         )
