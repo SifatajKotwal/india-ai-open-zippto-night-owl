@@ -183,10 +183,10 @@ STORE_COST_PER_NIGHT = 2300  # rupees per night store per night
 NIGHT_STORES_PER_CITY = 4
 ASSIGNED_USERS = {"free_delivery": 21098, "control": 20902}
 
-# Main title in the same deep teal as the section titles, so the
-# dashboard has one clear identity colour.
+# Main title in near-black charcoal, so it stands out from the teal
+# section banners and navy graphs below it.
 st.markdown(
-    f'<h1 style="color:{TITLE_COLOUR}; font-size:2.75rem; '
+    '<h1 style="color:#111827; font-size:2.75rem; '
     'font-weight:700; line-height:1.2; margin:0 0 0.5rem 0;">'
     "Zippto Night Owl</h1>",
     unsafe_allow_html=True,
@@ -450,6 +450,10 @@ with st.container(border=True):
         "Hyderabad and Gurugram lose the most because each store gets few "
         "orders per night, so the fixed store cost is spread over fewer orders."
     )
+    caption_text(
+        "Fixed view: all cities and all 8 weeks. The filters on the left "
+        "apply to the headline numbers and hour-band graph above."
+    )
 
     # Use all 8 weeks and both experiment groups for this city table.
     night_data = data[data["is_night"]]
@@ -577,6 +581,11 @@ with st.container(border=True):
         "8 weeks. But the lift fell every few weeks and reached -0.03% in "
         "week 8. So the effect faded with time."
     )
+    caption_text(
+        "Fixed view: all cities, all 8 weeks and both experiment groups. "
+        "The filters on the left apply to the headline numbers and "
+        "hour-band graph above."
+    )
 
     experiment_rows = []
     for week in weeks:
@@ -668,7 +677,9 @@ with st.container(border=True):
 
     scenario_city = st.selectbox("City for scenario", ["Hyderabad", "Gurugram", "Bengaluru", "Mumbai"])
     scenario_stores = st.slider("Night stores in this city", 1, 4, 2)
-    scenario_fee = st.slider("Delivery fee charged to every night order (Rs)", 0, 25, 25)
+    # Start near today's average fee, so the first view matches the
+    # report story instead of looking too optimistic.
+    scenario_fee = st.slider("Delivery fee charged to every night order (Rs)", 0, 25, 12)
 
     part = night_data[night_data["city"] == scenario_city]
     scenario_orders = part["orders"].sum()
@@ -696,9 +707,10 @@ with st.container(border=True):
     col3.metric("Margin per night order (Rs)", f"{scenario_margin:.2f}")
 
     caption_text(
-        "Look at margin per night order after changing the sliders. Example: "
-        "Hyderabad with 2 stores and today's average fee (slider near 12) "
-        "improves from Rs -52.14 to about Rs -1.24 per order."
+        "Look at margin per night order after changing the sliders. The fee "
+        "slider starts at Rs 12, close to today's average fee. At that fee, "
+        "Hyderabad with 2 stores improves from Rs -52.14 to about "
+        "Rs -1.13 per order."
     )
 
 # ---------------- Ask the data ----------------
@@ -883,7 +895,7 @@ with st.container(border=True):
         info_text(answer_question(typed_question))
 
 with st.container(border=True):
-    section_heading("How to read this dashboard")
+    section_heading("Final takeaway")
     st.write(
         "Night delivery is not losing money in the same way in every city. "
         "The main problem is low orders per store in Hyderabad and Gurugram. "
