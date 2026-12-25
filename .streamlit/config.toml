@@ -1,0 +1,10 @@
+# Light theme for the Zippto Night Owl dashboard.
+# White background looks clean and professional for a business
+# dashboard and stays readable in report screenshots.
+[theme]
+base = "light"
+primaryColor = "#0F766E"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F3F5F7"
+textColor = "#1F2937"
+font = "sans serif"
